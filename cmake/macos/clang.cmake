@@ -12,7 +12,7 @@ function(cppcommon_platform_configure_compiler_settings)
 
     target_link_options(cppcommon-platform-global-settings
         INTERFACE
-            -stdlib=libc++
+            $<$<LINK_LANGUAGE:CXX>:-stdlib=libc++>
             -Wl,-no_warn_duplicate_libraries
     )
 endfunction()
