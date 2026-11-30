@@ -11,6 +11,7 @@ endif()
 function(cppcommon_platform_init)
     add_library(cppcommon-platform-global-settings INTERFACE)
     add_library(cppcommon-platform-local-settings  INTERFACE)
+    add_library(cppcommon-platform-export-settings INTERFACE)
 
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(LibUUID REQUIRED IMPORTED_TARGET uuid)

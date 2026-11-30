@@ -18,6 +18,7 @@ endif()
 function(cppcommon_platform_init)
     add_library(cppcommon-platform-global-settings INTERFACE)
     add_library(cppcommon-platform-local-settings  INTERFACE)
+    add_library(cppcommon-platform-export-settings INTERFACE)
 
     find_path(CPPCOMMON_RPC_INCLUDE_DIR
         NAMES rpc.h

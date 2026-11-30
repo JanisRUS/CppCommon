@@ -7,6 +7,7 @@ set(CPPCOMMON_EXAMPLES_INSTALL_COMPONENT "Examples")
 function(cppcommon_examples_init)
     add_library(cppcommon-examples-global-settings INTERFACE)
     add_library(cppcommon-examples-local-settings  INTERFACE)
+    add_library(cppcommon-examples-export-settings INTERFACE)
 
     set_property(GLOBAL PROPERTY CPPCOMMON_EXAMPLES_TARGETS "")
 endfunction()

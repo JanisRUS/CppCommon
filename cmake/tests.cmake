@@ -7,6 +7,7 @@ set(CPPCOMMON_TESTS_INSTALL_COMPONENT "Tests")
 function(cppcommon_tests_init)
     add_library(cppcommon-tests-global-settings INTERFACE)
     add_library(cppcommon-tests-local-settings  INTERFACE)
+    add_library(cppcommon-tests-export-settings INTERFACE)
 
     set_property(GLOBAL PROPERTY CPPCOMMON_TESTS_TARGETS "")
 
