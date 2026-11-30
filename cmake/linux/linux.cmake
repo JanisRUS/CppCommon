@@ -13,8 +13,10 @@ function(cppcommon_platform_init)
     add_library(cppcommon-platform-local-settings  INTERFACE)
     add_library(cppcommon-platform-export-settings INTERFACE)
 
-    find_package(PkgConfig REQUIRED)
-    pkg_check_modules(LibUUID REQUIRED IMPORTED_TARGET uuid)
+    if(NOT TARGET PkgConfig::LibUUID)
+        find_package(PkgConfig REQUIRED)
+        pkg_check_modules(LibUUID REQUIRED IMPORTED_TARGET uuid)
+    endif()
 
     find_library(CPPCOMMON_RT_LIBRARY
         NAMES rt
@@ -54,11 +56,11 @@ function(cppcommon_platform_configure_settings)
             LIBRT_SUPPORT
     )
 
-    target_link_libraries(cppcommon-platform-local-settings
+    target_link_libraries(cppcommon-platform-export-settings
         INTERFACE
             PkgConfig::LibUUID
             ${CMAKE_DL_LIBS}
-            "${CPPCOMMON_RT_LIBRARY}"
+            rt
     )
 
     if(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS)
@@ -79,14 +81,24 @@ function(cppcommon_platform_create_targets)
 endfunction()
 
 # @brief    Configure Linux platform installation
-# @details  Preserve the system link dependencies of an installed static library
+# @details  Export platform settings and dependency discovery for a static library
 function(cppcommon_platform_install)
-    target_link_libraries(cppcommon
-        INTERFACE
-            "$<INSTALL_INTERFACE:$<LINK_ONLY:PkgConfig::LibUUID>>"
-            "$<INSTALL_INTERFACE:$<LINK_ONLY:${CMAKE_DL_LIBS}>>"
-            "$<INSTALL_INTERFACE:$<LINK_ONLY:rt>>"
-    )
+    if(CPPCOMMON_EXPORT_PRIVATE_SETTINGS)
+        install(
+            TARGETS   cppcommon-platform-export-settings
+            EXPORT    CppCommonTargets
+            COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
+        )
+
+        install(
+            FILES       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/dependencies.cmake"
+            DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
+            RENAME      CppCommonPlatformDependencies.cmake
+            COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
+        )
+
+        set(CPPCOMMON_PACKAGE_HAS_PLATFORM_DEPENDENCIES ON PARENT_SCOPE)
+    endif()
 
     if(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS)
         message(WARNING

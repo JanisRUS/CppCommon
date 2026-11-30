@@ -99,6 +99,7 @@ target_link_libraries(cppcommon
     PRIVATE
         "$<BUILD_INTERFACE:cppcommon-global-settings>"
         "$<BUILD_INTERFACE:cppcommon-platform-local-settings>"
+        cppcommon-platform-export-settings
 )
 
 cppcommon_platform_create_targets()
@@ -128,6 +129,15 @@ install(
         PATTERN "*.inl"
 )
 
+get_target_property(CPPCOMMON_LIBRARY_TYPE cppcommon TYPE)
+set(CPPCOMMON_EXPORT_PRIVATE_SETTINGS OFF)
+if(CPPCOMMON_LIBRARY_TYPE STREQUAL "STATIC_LIBRARY")
+    set(CPPCOMMON_EXPORT_PRIVATE_SETTINGS ON)
+endif()
+
+set(CPPCOMMON_PACKAGE_HAS_PLATFORM_DEPENDENCIES OFF)
+cppcommon_platform_install()
+
 configure_package_config_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CppCommonConfig.cmake.in"
     "${CMAKE_CURRENT_BINARY_DIR}/CppCommonConfig.cmake"
@@ -148,7 +158,6 @@ install(
     COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
 )
 
-cppcommon_platform_install()
 cppcommon_tests_install()
 cppcommon_examples_install()
 cppcommon_performance_install()

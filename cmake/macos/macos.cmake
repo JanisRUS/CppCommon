@@ -28,6 +28,13 @@ function(cppcommon_platform_create_targets)
 endfunction()
 
 # @brief    Configure macOS platform installation
-# @details  No platform-specific installation entries are required
+# @details  Export platform settings when required by the installed static library
 function(cppcommon_platform_install)
+    if(CPPCOMMON_EXPORT_PRIVATE_SETTINGS)
+        install(
+            TARGETS   cppcommon-platform-export-settings
+            EXPORT    CppCommonTargets
+            COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
+        )
+    endif()
 endfunction()

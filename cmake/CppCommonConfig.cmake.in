@@ -4,9 +4,13 @@ include(CMakeFindDependencyMacro)
 find_dependency(Threads)
 find_dependency(fmt CONFIG)
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    find_dependency(PkgConfig)
-    pkg_check_modules(LibUUID REQUIRED IMPORTED_TARGET uuid)
+if(@CPPCOMMON_PACKAGE_HAS_PLATFORM_DEPENDENCIES@)
+    set(CppCommon_FOUND TRUE)
+    include("${CMAKE_CURRENT_LIST_DIR}/CppCommonPlatformDependencies.cmake")
+
+    if(NOT CppCommon_FOUND)
+        return()
+    endif()
 endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/CppCommonTargets.cmake")
