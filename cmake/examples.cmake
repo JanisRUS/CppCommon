@@ -6,7 +6,7 @@ set(CPPCOMMON_EXAMPLES_INSTALL_COMPONENT "Examples")
 # @details  Create the examples settings targets and initialize the target list
 function(cppcommon_examples_init)
     add_library(cppcommon-examples-global-settings INTERFACE)
-    add_library(cppcommon-examples-target-settings INTERFACE)
+    add_library(cppcommon-examples-local-settings  INTERFACE)
 
     set_property(GLOBAL PROPERTY CPPCOMMON_EXAMPLES_TARGETS "")
 endfunction()
@@ -66,7 +66,7 @@ function(cppcommon_examples_create_targets)
         if(example_name STREQUAL "system_dll")
             target_link_libraries(${example_target}
                 PRIVATE
-                    cppcommon-plugins-target-settings
+                    cppcommon-plugins-local-settings
             )
 
             add_dependencies(${example_target} ${plugin_targets})

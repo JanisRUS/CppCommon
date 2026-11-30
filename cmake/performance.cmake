@@ -6,7 +6,7 @@ set(CPPCOMMON_PERFORMANCE_INSTALL_COMPONENT "Performance")
 # @details  Create the performance settings targets and initialize the target list
 function(cppcommon_performance_init)
     add_library(cppcommon-performance-global-settings INTERFACE)
-    add_library(cppcommon-performance-target-settings INTERFACE)
+    add_library(cppcommon-performance-local-settings  INTERFACE)
 
     set_property(GLOBAL PROPERTY CPPCOMMON_PERFORMANCE_TARGETS "")
 endfunction()

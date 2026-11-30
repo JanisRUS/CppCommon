@@ -12,7 +12,7 @@ endif()
 # @details  Create platform settings targets
 function(cppcommon_platform_init)
     add_library(cppcommon-platform-global-settings INTERFACE)
-    add_library(cppcommon-platform-target-settings INTERFACE)
+    add_library(cppcommon-platform-local-settings  INTERFACE)
 endfunction()
 
 # @brief    Configure macOS platform settings

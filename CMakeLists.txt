@@ -98,7 +98,7 @@ target_link_libraries(cppcommon
         fmt::fmt
     PRIVATE
         "$<BUILD_INTERFACE:cppcommon-global-settings>"
-        "$<BUILD_INTERFACE:cppcommon-platform-target-settings>"
+        "$<BUILD_INTERFACE:cppcommon-platform-local-settings>"
 )
 
 cppcommon_platform_create_targets()

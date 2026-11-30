@@ -6,7 +6,7 @@ set(CPPCOMMON_TESTS_INSTALL_COMPONENT "Tests")
 #           Discover required dependencies when testing is enabled
 function(cppcommon_tests_init)
     add_library(cppcommon-tests-global-settings INTERFACE)
-    add_library(cppcommon-tests-target-settings INTERFACE)
+    add_library(cppcommon-tests-local-settings  INTERFACE)
 
     set_property(GLOBAL PROPERTY CPPCOMMON_TESTS_TARGETS "")
 
@@ -56,7 +56,7 @@ function(cppcommon_tests_create_targets)
     target_link_libraries(cppcommon-tests
         PRIVATE
             cppcommon-global-settings
-            cppcommon-plugins-target-settings
+            cppcommon-plugins-local-settings
             cppcommon
             Catch2::Catch2WithMain
     )

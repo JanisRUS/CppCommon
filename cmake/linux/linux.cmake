@@ -10,7 +10,7 @@ endif()
 # @details  Discover Linux system libraries and create platform settings targets
 function(cppcommon_platform_init)
     add_library(cppcommon-platform-global-settings INTERFACE)
-    add_library(cppcommon-platform-target-settings INTERFACE)
+    add_library(cppcommon-platform-local-settings  INTERFACE)
 
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(LibUUID REQUIRED IMPORTED_TARGET uuid)
@@ -53,7 +53,7 @@ function(cppcommon_platform_configure_settings)
             LIBRT_SUPPORT
     )
 
-    target_link_libraries(cppcommon-platform-target-settings
+    target_link_libraries(cppcommon-platform-local-settings
         INTERFACE
             PkgConfig::LibUUID
             ${CMAKE_DL_LIBS}
@@ -65,7 +65,7 @@ function(cppcommon_platform_configure_settings)
             INTERFACE
                 LIBBFD_SUPPORT
         )
-        target_link_libraries(cppcommon-platform-target-settings
+        target_link_libraries(cppcommon-platform-local-settings
             INTERFACE
                 cppcommon-platform-bfd
         )

@@ -5,11 +5,11 @@
 set(CPPCOMMON_PLUGINS_TARGET_PREFIX "cppcommon-plugin-")
 set(CPPCOMMON_PLUGINS_OUTPUT_PREFIX "plugin-")
 
-add_library(cppcommon-plugins-target-settings INTERFACE)
+add_library(cppcommon-plugins-local-settings INTERFACE)
 
 set_property(GLOBAL PROPERTY CPPCOMMON_PLUGINS_TARGETS "")
 
-target_include_directories(cppcommon-plugins-target-settings
+target_include_directories(cppcommon-plugins-local-settings
     INTERFACE
         "${CPPCOMMON_PLUGINS_DIR}"
 )

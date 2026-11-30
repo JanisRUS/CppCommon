@@ -17,7 +17,7 @@ endif()
 # @details  Create platform settings targets and discover enabled optional dependencies
 function(cppcommon_platform_init)
     add_library(cppcommon-platform-global-settings INTERFACE)
-    add_library(cppcommon-platform-target-settings INTERFACE)
+    add_library(cppcommon-platform-local-settings  INTERFACE)
 
     find_path(CPPCOMMON_RPC_INCLUDE_DIR
         NAMES rpc.h
@@ -67,34 +67,34 @@ function(cppcommon_platform_configure_settings)
     cppcommon_platform_configure_compiler_settings()
 
     # Configure Windows system and optional libraries for the core target
-    target_include_directories(cppcommon-platform-target-settings
+    target_include_directories(cppcommon-platform-local-settings
         INTERFACE
             "${CPPCOMMON_RPC_INCLUDE_DIR}"
     )
 
-    target_link_libraries(cppcommon-platform-target-settings
+    target_link_libraries(cppcommon-platform-local-settings
         INTERFACE
             Rpcrt4 # Windows RPC Runtime
             Userenv
     )
 
     if(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS)
-        target_compile_definitions(cppcommon-platform-target-settings
+        target_compile_definitions(cppcommon-platform-local-settings
             INTERFACE
                 DBGHELP_SUPPORT
         )
-        target_link_libraries(cppcommon-platform-target-settings
+        target_link_libraries(cppcommon-platform-local-settings
             INTERFACE
                 cppcommon-platform-dbghelp
         )
     endif()
 
     if(CPPCOMMON_ENABLE_VLD)
-        target_compile_definitions(cppcommon-platform-target-settings
+        target_compile_definitions(cppcommon-platform-local-settings
             INTERFACE
                 VLD_SUPPORT
         )
-        target_link_libraries(cppcommon-platform-target-settings
+        target_link_libraries(cppcommon-platform-local-settings
             INTERFACE
                 cppcommon-platform-vld
         )
