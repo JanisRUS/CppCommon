@@ -1,5 +1,5 @@
 if(CYGWIN)
-    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|MSVC)$")
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
         message(FATAL_ERROR "Unsupported Cygwin compiler: ${CMAKE_CXX_COMPILER_ID}")
     endif()
     include("${CMAKE_CURRENT_LIST_DIR}/cygwin.cmake")
