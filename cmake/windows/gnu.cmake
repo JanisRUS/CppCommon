@@ -11,20 +11,14 @@ function(cppcommon_platform_configure_compiler_settings)
             -Wno-overflow
             -Wno-restrict
             -Wno-stringop-overflow
+            -Wa,-mbig-obj
     )
 
-    if(MINGW)
-        target_compile_options(cppcommon-platform-global-settings
-            INTERFACE
-                -Wa,-mbig-obj
-        )
-
-        target_link_options(cppcommon-platform-global-settings
-            INTERFACE
-                -static-libgcc
-                -static-libstdc++
-        )
-    endif()
+    target_link_options(cppcommon-platform-global-settings
+        INTERFACE
+            -static-libgcc
+            -static-libstdc++
+    )
 
     target_compile_definitions(cppcommon-platform-global-settings
         INTERFACE
