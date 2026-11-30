@@ -13,49 +13,21 @@ function(cppcommon_platform_configure_compiler_settings)
         )
     endif()
 
-    if(NOT MSVC)
+    target_compile_options(cppcommon-platform-global-settings
+        INTERFACE
+            -Wall
+            -Werror
+            -Wshadow
+            -pedantic
+    )
+
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         target_compile_options(cppcommon-platform-global-settings
             INTERFACE
-                -Wall
-                -Werror
-                -Wshadow
-                -pedantic
-        )
-
-        if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-            target_compile_options(cppcommon-platform-global-settings
-                INTERFACE
-                    -Wno-maybe-uninitialized
-                    -Wno-overflow
-                    -Wno-restrict
-                    -Wno-stringop-overflow
-            )
-        endif()
-    endif()
-
-    if(MINGW)
-        target_compile_options(cppcommon-platform-global-settings
-            INTERFACE
-                -Wa,-mbig-obj
-        )
-
-        target_link_options(cppcommon-platform-global-settings
-            INTERFACE
-                -static-libgcc
-                -static-libstdc++
-        )
-    endif()
-
-    if(MSVC)
-        target_compile_options(cppcommon-platform-global-settings
-            INTERFACE
-                /bigobj
-                /utf-8
-                /Zc:__cplusplus
-                /W4
-                /WX
-                /wd4100
-                /wd4250
+                -Wno-maybe-uninitialized
+                -Wno-overflow
+                -Wno-restrict
+                -Wno-stringop-overflow
         )
     endif()
 
