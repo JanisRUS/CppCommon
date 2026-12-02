@@ -27,6 +27,8 @@ set(CPPCOMMON_PACKAGE_DIR       "${CMAKE_INSTALL_LIBDIR}/cmake/CppCommon")
 # Modules connection
 #
 
+list(PREPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/scripts")
+
 include(cmake/platform.cmake)
 include(cmake/plugins.cmake)
 include(cmake/tests.cmake)
