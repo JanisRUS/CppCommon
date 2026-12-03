@@ -1,5 +1,3 @@
-set(CPPCOMMON_PLATFORM_DIR "${CMAKE_CURRENT_LIST_DIR}")
-
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows" OR CMAKE_SYSTEM_NAME STREQUAL "CYGWIN")
     include("${CMAKE_CURRENT_LIST_DIR}/windows/windows.cmake")
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
@@ -11,38 +9,36 @@ else()
 endif()
 
 # @brief    Install platform dependency discovery files and settings
-# @details  Register static library requirements in the Core component.
-#           Propagate the dependency flag from the platform install function
-macro(cppcommon_platform_install_dependencies)
+# @details  Export private settings for a static library and always install the
+#               dependency discovery file, even when no packages are required
+function(cppcommon_platform_install_dependencies)
     if(CPPCOMMON_EXPORT_PRIVATE_SETTINGS)
         install(
             TARGETS   cppcommon-platform-export-settings
             EXPORT    CppCommonTargets
             COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
         )
-
-        if(NOT "${CPPCOMMON_PLATFORM_DEPENDENCIES}" STREQUAL "")
-            configure_file(
-                "${CPPCOMMON_PLATFORM_DIR}/dependencies.cmake.in"
-                "${CMAKE_CURRENT_BINARY_DIR}/CppCommonPlatformDependencies.cmake"
-                @ONLY
-            )
-
-            install(
-                FILES       "${CMAKE_CURRENT_BINARY_DIR}/CppCommonPlatformDependencies.cmake"
-                DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
-                COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
-            )
-
-            foreach(dependency IN LISTS CPPCOMMON_PLATFORM_DEPENDENCIES)
-                install(
-                    FILES       "${CPPCOMMON_PLATFORM_DIR}/scripts/Find${dependency}.cmake"
-                    DESTINATION "${CPPCOMMON_PACKAGE_DIR}/scripts"
-                    COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
-                )
-            endforeach()
-
-            set(CPPCOMMON_PACKAGE_HAS_PLATFORM_DEPENDENCIES ON PARENT_SCOPE)
-        endif()
+    else()
+        set(CPPCOMMON_PLATFORM_DEPENDENCIES "")
     endif()
-endmacro()
+
+    configure_file(
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/dependencies.cmake.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/CppCommonPlatformDependencies.cmake"
+        @ONLY
+    )
+
+    install(
+        FILES       "${CMAKE_CURRENT_BINARY_DIR}/CppCommonPlatformDependencies.cmake"
+        DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
+        COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
+    )
+
+    foreach(dependency IN LISTS CPPCOMMON_PLATFORM_DEPENDENCIES)
+        install(
+            FILES       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/scripts/Find${dependency}.cmake"
+            DESTINATION "${CPPCOMMON_PACKAGE_DIR}/scripts"
+            COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
+        )
+    endforeach()
+endfunction()
