@@ -1,3 +1,9 @@
+set(CPPCOMMON_PLATFORM_DEPENDENCIES RPC Userenv)
+
+if(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS)
+    list(APPEND CPPCOMMON_PLATFORM_DEPENDENCIES DbgHelp)
+endif()
+
 if(CYGWIN)
     if(NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
         message(FATAL_ERROR "Unsupported Cygwin compiler: ${CMAKE_CXX_COMPILER_ID}")
@@ -20,46 +26,9 @@ function(cppcommon_platform_init)
     add_library(cppcommon-platform-local-settings  INTERFACE)
     add_library(cppcommon-platform-export-settings INTERFACE)
 
-    find_path(CPPCOMMON_RPC_INCLUDE_DIR
-        NAMES rpc.h
-        REQUIRED
-    )
-    mark_as_advanced(CPPCOMMON_RPC_INCLUDE_DIR)
-
-    if(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS)
-        find_library(CPPCOMMON_DBGHELP_LIBRARY
-            NAMES dbghelp
-            REQUIRED
-        )
-        mark_as_advanced(CPPCOMMON_DBGHELP_LIBRARY)
-
-        add_library(cppcommon-platform-dbghelp UNKNOWN IMPORTED)
-        set_target_properties(cppcommon-platform-dbghelp
-            PROPERTIES
-                IMPORTED_LOCATION "${CPPCOMMON_DBGHELP_LIBRARY}"
-        )
-    endif()
-
-    if(CPPCOMMON_ENABLE_VLD)
-        find_path(CPPCOMMON_VLD_INCLUDE_DIR
-            NAMES vld.h
-            HINTS "${CMAKE_CURRENT_SOURCE_DIR}/modules/vld/bin"
-            REQUIRED
-        )
-        find_library(CPPCOMMON_VLD_LIBRARY
-            NAMES vld
-            HINTS "${CMAKE_CURRENT_SOURCE_DIR}/modules/vld/bin"
-            REQUIRED
-        )
-        mark_as_advanced(CPPCOMMON_VLD_INCLUDE_DIR CPPCOMMON_VLD_LIBRARY)
-
-        add_library(cppcommon-platform-vld UNKNOWN IMPORTED)
-        set_target_properties(cppcommon-platform-vld
-            PROPERTIES
-                IMPORTED_LOCATION             "${CPPCOMMON_VLD_LIBRARY}"
-                INTERFACE_INCLUDE_DIRECTORIES "${CPPCOMMON_VLD_INCLUDE_DIR}"
-        )
-    endif()
+    foreach(dependency IN LISTS CPPCOMMON_PLATFORM_DEPENDENCIES)
+        find_package(${dependency} REQUIRED)
+    endforeach()
 endfunction()
 
 # @brief    Configure Windows platform settings
@@ -67,39 +36,12 @@ endfunction()
 function(cppcommon_platform_configure_settings)
     cppcommon_platform_configure_compiler_settings()
 
-    # Configure Windows system and optional libraries for the core target
-    target_include_directories(cppcommon-platform-local-settings
-        INTERFACE
-            "${CPPCOMMON_RPC_INCLUDE_DIR}"
-    )
-
-    target_link_libraries(cppcommon-platform-local-settings
-        INTERFACE
-            Rpcrt4 # Windows RPC Runtime
-            Userenv
-    )
-
-    if(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS)
-        target_compile_definitions(cppcommon-platform-local-settings
+    foreach(dependency IN LISTS CPPCOMMON_PLATFORM_DEPENDENCIES)
+        target_link_libraries(cppcommon-platform-export-settings
             INTERFACE
-                DBGHELP_SUPPORT
+                ${dependency}::${dependency}
         )
-        target_link_libraries(cppcommon-platform-local-settings
-            INTERFACE
-                cppcommon-platform-dbghelp
-        )
-    endif()
-
-    if(CPPCOMMON_ENABLE_VLD)
-        target_compile_definitions(cppcommon-platform-local-settings
-            INTERFACE
-                VLD_SUPPORT
-        )
-        target_link_libraries(cppcommon-platform-local-settings
-            INTERFACE
-                cppcommon-platform-vld
-        )
-    endif()
+    endforeach()
 endfunction()
 
 # @brief    Create additional Windows platform targets
@@ -111,10 +53,7 @@ endfunction()
 # @details  Export platform settings when required by the installed static library
 function(cppcommon_platform_install)
     if(CPPCOMMON_EXPORT_PRIVATE_SETTINGS)
-        install(
-            TARGETS   cppcommon-platform-export-settings
-            EXPORT    CppCommonTargets
-            COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
-        )
+        cppcommon_platform_install_dependencies()
+        set(CPPCOMMON_PACKAGE_HAS_PLATFORM_DEPENDENCIES ON PARENT_SCOPE)
     endif()
 endfunction()

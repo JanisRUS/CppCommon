@@ -1,5 +1,11 @@
 @PACKAGE_INIT@
 
+if(NOT @CPPCOMMON_PACKAGE_EXPORT_SUPPORTED@)
+    set(CppCommon_FOUND FALSE)
+    set(CppCommon_NOT_FOUND_MESSAGE "CppCommon was built with BFD support and cannot be consumed as an installed CMake package")
+    return()
+endif()
+
 include(CMakeFindDependencyMacro)
 find_dependency(Threads)
 find_dependency(fmt CONFIG)

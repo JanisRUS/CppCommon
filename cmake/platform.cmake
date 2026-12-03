@@ -7,3 +7,33 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 else()
     message(FATAL_ERROR "Unsupported platform: ${CMAKE_SYSTEM_NAME}")
 endif()
+
+# @brief    Install platform dependency discovery files and settings
+# @details  Register the static library's platform requirements in the Core component
+function(cppcommon_platform_install_dependencies)
+    install(
+        TARGETS   cppcommon-platform-export-settings
+        EXPORT    CppCommonTargets
+        COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
+    )
+
+    configure_file(
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/dependencies.cmake.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/CppCommonPlatformDependencies.cmake"
+        @ONLY
+    )
+
+    install(
+        FILES       "${CMAKE_CURRENT_BINARY_DIR}/CppCommonPlatformDependencies.cmake"
+        DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
+        COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
+    )
+
+    foreach(dependency IN LISTS CPPCOMMON_PLATFORM_DEPENDENCIES)
+        install(
+            FILES       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/scripts/Find${dependency}.cmake"
+            DESTINATION "${CPPCOMMON_PACKAGE_DIR}/scripts"
+            COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
+        )
+    endforeach()
+endfunction()

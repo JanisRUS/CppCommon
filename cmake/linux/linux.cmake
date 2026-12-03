@@ -72,39 +72,15 @@ endfunction()
 # @details  Export platform settings and dependency discovery for a static library
 function(cppcommon_platform_install)
     if(CPPCOMMON_EXPORT_PRIVATE_SETTINGS)
-        install(
-            TARGETS   cppcommon-platform-export-settings
-            EXPORT    CppCommonTargets
-            COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
-        )
-
-        configure_file(
-            "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/dependencies.cmake.in"
-            "${CMAKE_CURRENT_BINARY_DIR}/CppCommonPlatformDependencies.cmake"
-            @ONLY
-        )
-
-        install(
-            FILES       "${CMAKE_CURRENT_BINARY_DIR}/CppCommonPlatformDependencies.cmake"
-            DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
-            COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
-        )
-
-        foreach(dependency IN LISTS CPPCOMMON_PLATFORM_DEPENDENCIES)
-            install(
-                FILES       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../scripts/Find${dependency}.cmake"
-                DESTINATION "${CPPCOMMON_PACKAGE_DIR}/scripts"
-                COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
-            )
-        endforeach()
-
+        cppcommon_platform_install_dependencies()
         set(CPPCOMMON_PACKAGE_HAS_PLATFORM_DEPENDENCIES ON PARENT_SCOPE)
     endif()
 
     if(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS)
+        set(CPPCOMMON_PACKAGE_EXPORT_SUPPORTED OFF PARENT_SCOPE)
         message(WARNING
-            "Installed static CppCommon with BFD support requires separate "
-            "validation of BFD transitive link dependencies"
+            "CppCommon with BFD support cannot be consumed as an installed "
+            "CMake package until the stack trace backend is replaced"
         )
     endif()
 endfunction()

@@ -13,7 +13,6 @@ option(CPPCOMMON_BUILD_EXAMPLES            "Build examples"                     
 option(CPPCOMMON_BUILD_PERFORMANCE         "Build performance benchmarks"              OFF)
 option(CPPCOMMON_BUILD_DOCUMENTATION       "Build documentation"                       OFF)
 option(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS "Enable extended stack trace symbolization" OFF)
-option(CPPCOMMON_ENABLE_VLD                "Enable Visual Leak Detector integration"   OFF)
 
 set(CMAKE_CXX_STANDARD   23)
 set(CMAKE_CXX_EXTENSIONS ON)
@@ -138,6 +137,7 @@ if(CPPCOMMON_LIBRARY_TYPE STREQUAL "STATIC_LIBRARY")
 endif()
 
 set(CPPCOMMON_PACKAGE_HAS_PLATFORM_DEPENDENCIES OFF)
+set(CPPCOMMON_PACKAGE_EXPORT_SUPPORTED ON)
 cppcommon_platform_install()
 
 configure_package_config_file(
