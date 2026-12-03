@@ -1,3 +1,5 @@
+set(CPPCOMMON_PLATFORM_DEPENDENCIES LibUUID LibDL LibRT)
+
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     include("${CMAKE_CURRENT_LIST_DIR}/gnu.cmake")
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
@@ -13,16 +15,9 @@ function(cppcommon_platform_init)
     add_library(cppcommon-platform-local-settings  INTERFACE)
     add_library(cppcommon-platform-export-settings INTERFACE)
 
-    if(NOT TARGET PkgConfig::LibUUID)
-        find_package(PkgConfig REQUIRED)
-        pkg_check_modules(LibUUID REQUIRED IMPORTED_TARGET uuid)
-    endif()
-
-    find_library(CPPCOMMON_RT_LIBRARY
-        NAMES rt
-        REQUIRED
-    )
-    mark_as_advanced(CPPCOMMON_RT_LIBRARY)
+    foreach(dependency IN LISTS CPPCOMMON_PLATFORM_DEPENDENCIES)
+        find_package(${dependency} REQUIRED)
+    endforeach()
 
     if(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS)
         find_path(CPPCOMMON_BFD_INCLUDE_DIR
@@ -56,12 +51,12 @@ function(cppcommon_platform_configure_settings)
             LIBRT_SUPPORT
     )
 
-    target_link_libraries(cppcommon-platform-export-settings
-        INTERFACE
-            PkgConfig::LibUUID
-            ${CMAKE_DL_LIBS}
-            rt
-    )
+    foreach(dependency IN LISTS CPPCOMMON_PLATFORM_DEPENDENCIES)
+        target_link_libraries(cppcommon-platform-export-settings
+            INTERFACE
+                ${dependency}::${dependency}
+        )
+    endforeach()
 
     if(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS)
         target_compile_definitions(cppcommon-platform-global-settings
@@ -90,12 +85,25 @@ function(cppcommon_platform_install)
             COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
         )
 
+        configure_file(
+            "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/dependencies.cmake.in"
+            "${CMAKE_CURRENT_BINARY_DIR}/CppCommonPlatformDependencies.cmake"
+            @ONLY
+        )
+
         install(
-            FILES       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/dependencies.cmake"
+            FILES       "${CMAKE_CURRENT_BINARY_DIR}/CppCommonPlatformDependencies.cmake"
             DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
-            RENAME      CppCommonPlatformDependencies.cmake
             COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
         )
+
+        foreach(dependency IN LISTS CPPCOMMON_PLATFORM_DEPENDENCIES)
+            install(
+                FILES       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../scripts/Find${dependency}.cmake"
+                DESTINATION "${CPPCOMMON_PACKAGE_DIR}/scripts"
+                COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
+            )
+        endforeach()
 
         set(CPPCOMMON_PACKAGE_HAS_PLATFORM_DEPENDENCIES ON PARENT_SCOPE)
     endif()
