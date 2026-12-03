@@ -52,8 +52,5 @@ endfunction()
 # @brief    Configure Windows platform installation
 # @details  Export platform settings when required by the installed static library
 function(cppcommon_platform_install)
-    if(CPPCOMMON_EXPORT_PRIVATE_SETTINGS)
-        cppcommon_platform_install_dependencies()
-        set(CPPCOMMON_PACKAGE_HAS_PLATFORM_DEPENDENCIES ON PARENT_SCOPE)
-    endif()
+    cppcommon_platform_install_dependencies()
 endfunction()

@@ -71,10 +71,7 @@ endfunction()
 # @brief    Configure Linux platform installation
 # @details  Export platform settings and dependency discovery for a static library
 function(cppcommon_platform_install)
-    if(CPPCOMMON_EXPORT_PRIVATE_SETTINGS)
-        cppcommon_platform_install_dependencies()
-        set(CPPCOMMON_PACKAGE_HAS_PLATFORM_DEPENDENCIES ON PARENT_SCOPE)
-    endif()
+    cppcommon_platform_install_dependencies()
 
     if(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS)
         set(CPPCOMMON_PACKAGE_EXPORT_SUPPORTED OFF PARENT_SCOPE)

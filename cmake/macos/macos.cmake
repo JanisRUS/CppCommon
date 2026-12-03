@@ -1,3 +1,5 @@
+set(CPPCOMMON_PLATFORM_DEPENDENCIES "")
+
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     include("${CMAKE_CURRENT_LIST_DIR}/gnu.cmake")
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
@@ -9,17 +11,28 @@ else()
 endif()
 
 # @brief    Initialize macOS platform support
-# @details  Create platform settings targets
+# @details  Create platform settings targets and discover system dependencies
 function(cppcommon_platform_init)
     add_library(cppcommon-platform-global-settings INTERFACE)
     add_library(cppcommon-platform-local-settings  INTERFACE)
     add_library(cppcommon-platform-export-settings INTERFACE)
+
+    foreach(dependency IN LISTS CPPCOMMON_PLATFORM_DEPENDENCIES)
+        find_package(${dependency} REQUIRED)
+    endforeach()
 endfunction()
 
 # @brief    Configure macOS platform settings
-# @details  Configure platform settings targets for the selected compiler
+# @details  Populate platform settings targets with compiler options and dependencies
 function(cppcommon_platform_configure_settings)
     cppcommon_platform_configure_compiler_settings()
+
+    foreach(dependency IN LISTS CPPCOMMON_PLATFORM_DEPENDENCIES)
+        target_link_libraries(cppcommon-platform-export-settings
+            INTERFACE
+                ${dependency}::${dependency}
+        )
+    endforeach()
 endfunction()
 
 # @brief    Create additional macOS platform targets
@@ -30,11 +43,5 @@ endfunction()
 # @brief    Configure macOS platform installation
 # @details  Export platform settings when required by the installed static library
 function(cppcommon_platform_install)
-    if(CPPCOMMON_EXPORT_PRIVATE_SETTINGS)
-        install(
-            TARGETS   cppcommon-platform-export-settings
-            EXPORT    CppCommonTargets
-            COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
-        )
-    endif()
+    cppcommon_platform_install_dependencies()
 endfunction()
