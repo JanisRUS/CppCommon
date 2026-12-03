@@ -44,13 +44,6 @@ endfunction()
 function(cppcommon_platform_configure_settings)
     cppcommon_platform_configure_compiler_settings()
 
-    target_compile_definitions(cppcommon-platform-global-settings
-        INTERFACE
-            LIBUUID_SUPPORT
-            LIBDL_SUPPORT
-            LIBRT_SUPPORT
-    )
-
     foreach(dependency IN LISTS CPPCOMMON_PLATFORM_DEPENDENCIES)
         target_link_libraries(cppcommon-platform-export-settings
             INTERFACE
