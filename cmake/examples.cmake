@@ -1,6 +1,7 @@
 set(CPPCOMMON_EXAMPLES_DIR               "${CMAKE_CURRENT_LIST_DIR}/../examples")
 set(CPPCOMMON_EXAMPLES_TARGET_PREFIX     "cppcommon-example-")
 set(CPPCOMMON_EXAMPLES_INSTALL_COMPONENT "Examples")
+set(CPPCOMMON_EXAMPLES_DLL_NAME          "system_dll")
 
 # @brief    Initialize the examples module
 # @details  Create the examples settings targets and initialize the target list
@@ -28,7 +29,7 @@ function(cppcommon_examples_create_targets)
     file(GLOB example_inline_files "${CPPCOMMON_EXAMPLES_DIR}/*.inl")
     file(GLOB example_source_files "${CPPCOMMON_EXAMPLES_DIR}/*.cpp")
 
-    if(EXISTS "${CPPCOMMON_EXAMPLES_DIR}/system_dll.cpp")
+    if(EXISTS "${CPPCOMMON_EXAMPLES_DIR}/${CPPCOMMON_EXAMPLES_DLL_NAME}.cpp")
         cppcommon_plugins_check()
         get_property(plugin_targets GLOBAL PROPERTY CPPCOMMON_PLUGINS_TARGETS)
 
@@ -64,7 +65,7 @@ function(cppcommon_examples_create_targets)
                 FOLDER "${examples_folder}"
         )
 
-        if(example_name STREQUAL "system_dll")
+        if(example_name STREQUAL "${CPPCOMMON_EXAMPLES_DLL_NAME}")
             target_link_libraries(${example_target}
                 PRIVATE
                     cppcommon-plugins-local-settings

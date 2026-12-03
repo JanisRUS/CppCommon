@@ -17,16 +17,24 @@ option(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS "Enable extended stack trace symboliz
 set(CMAKE_CXX_STANDARD   23)
 set(CMAKE_CXX_EXTENSIONS ON)
 
-set(CPPCOMMON_INCLUDE_DIR       "${CMAKE_CURRENT_LIST_DIR}/include")
-set(CPPCOMMON_SOURCE_DIR        "${CMAKE_CURRENT_LIST_DIR}/source")
-set(CPPCOMMON_INSTALL_COMPONENT "Core")
-set(CPPCOMMON_PACKAGE_DIR       "${CMAKE_INSTALL_LIBDIR}/cmake/CppCommon")
+set(CPPCOMMON_INCLUDE_DIR   "${CMAKE_CURRENT_LIST_DIR}/include")
+set(CPPCOMMON_SOURCE_DIR    "${CMAKE_CURRENT_LIST_DIR}/source")
+set(CPPCOMMON_SCRIPTS_DIR   "${CMAKE_CURRENT_LIST_DIR}/cmake/scripts")
+set(CPPCOMMON_DOCUMENTS_DIR "${CMAKE_CURRENT_LIST_DIR}/documents")
+
+set(CPPCOMMON_INSTALL_COMPONENT         "Core")
+set(CPPCOMMON_PACKAGE_DIR               "${CMAKE_INSTALL_LIBDIR}/cmake/CppCommon")
+set(CPPCOMMON_PACKAGE_SCRIPTS_DIR       "scripts")
+set(CPPCOMMON_PACKAGE_EXPORT_SET        "CppCommonTargets")
+set(CPPCOMMON_PACKAGE_CONFIG_FILE       "CppCommonConfig.cmake")
+set(CPPCOMMON_PACKAGE_TARGETS_FILE      "${CPPCOMMON_PACKAGE_EXPORT_SET}.cmake")
+set(CPPCOMMON_PACKAGE_DEPENDENCIES_FILE "CppCommonPlatformDependencies.cmake")
 
 #
 # Modules connection
 #
 
-list(PREPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/scripts")
+list(PREPEND CMAKE_MODULE_PATH "${CPPCOMMON_SCRIPTS_DIR}")
 
 include(cmake/platform.cmake)
 include(cmake/plugins.cmake)
@@ -115,7 +123,7 @@ cppcommon_performance_create_targets()
 # Keep the core installation self-contained and relocatable.
 install(
     TARGETS cppcommon
-    EXPORT  CppCommonTargets
+    EXPORT  ${CPPCOMMON_PACKAGE_EXPORT_SET}
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
     LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
@@ -141,20 +149,20 @@ cppcommon_platform_install()
 
 configure_package_config_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CppCommonConfig.cmake.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/CppCommonConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/${CPPCOMMON_PACKAGE_CONFIG_FILE}"
     INSTALL_DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
 )
 
 install(
-    EXPORT      CppCommonTargets
-    FILE        CppCommonTargets.cmake
+    EXPORT      ${CPPCOMMON_PACKAGE_EXPORT_SET}
+    FILE        "${CPPCOMMON_PACKAGE_TARGETS_FILE}"
     NAMESPACE   CppCommon::
     DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
     COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
 )
 
 install(
-    FILES       "${CMAKE_CURRENT_BINARY_DIR}/CppCommonConfig.cmake"
+    FILES       "${CMAKE_CURRENT_BINARY_DIR}/${CPPCOMMON_PACKAGE_CONFIG_FILE}"
     DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
     COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
 )
@@ -174,7 +182,7 @@ if(CPPCOMMON_BUILD_DOCUMENTATION)
         add_custom_target(
             doxygen
             COMMAND ${DOXYGEN} Doxyfile
-            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/documents
+            WORKING_DIRECTORY "${CPPCOMMON_DOCUMENTS_DIR}"
             VERBATIM
         )
     else()

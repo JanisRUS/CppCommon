@@ -15,7 +15,7 @@ function(cppcommon_platform_install_dependencies)
     if(CPPCOMMON_EXPORT_PRIVATE_SETTINGS)
         install(
             TARGETS   cppcommon-platform-export-settings
-            EXPORT    CppCommonTargets
+            EXPORT    ${CPPCOMMON_PACKAGE_EXPORT_SET}
             COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
         )
     else()
@@ -24,20 +24,20 @@ function(cppcommon_platform_install_dependencies)
 
     configure_file(
         "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/dependencies.cmake.in"
-        "${CMAKE_CURRENT_BINARY_DIR}/CppCommonPlatformDependencies.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/${CPPCOMMON_PACKAGE_DEPENDENCIES_FILE}"
         @ONLY
     )
 
     install(
-        FILES       "${CMAKE_CURRENT_BINARY_DIR}/CppCommonPlatformDependencies.cmake"
+        FILES       "${CMAKE_CURRENT_BINARY_DIR}/${CPPCOMMON_PACKAGE_DEPENDENCIES_FILE}"
         DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
         COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
     )
 
     foreach(dependency IN LISTS CPPCOMMON_PLATFORM_DEPENDENCIES)
         install(
-            FILES       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/scripts/Find${dependency}.cmake"
-            DESTINATION "${CPPCOMMON_PACKAGE_DIR}/scripts"
+            FILES       "${CPPCOMMON_SCRIPTS_DIR}/Find${dependency}.cmake"
+            DESTINATION "${CPPCOMMON_PACKAGE_DIR}/${CPPCOMMON_PACKAGE_SCRIPTS_DIR}"
             COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
         )
     endforeach()
