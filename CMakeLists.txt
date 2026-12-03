@@ -22,7 +22,7 @@ option(CPPCOMMON_BUILD_DOCUMENTATION       "Build documentation"                
 option(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS "Enable extended stack trace symbolization" OFF)
 
 #
-# Common project constants 
+# Common project constants
 #
 
 set(CPPCOMMON_INCLUDE_DIR   "${CMAKE_CURRENT_LIST_DIR}/include")
@@ -184,12 +184,13 @@ cppcommon_performance_install()
 #
 
 if(CPPCOMMON_BUILD_DOCUMENTATION)
-    find_program(DOXYGEN doxygen)
-    if(DOXYGEN)
-        message(STATUS "Doxygen found: ${DOXYGEN}")
+    find_program(CPPCOMMON_DOXYGEN_EXECUTABLE doxygen)
+    mark_as_advanced(CPPCOMMON_DOXYGEN_EXECUTABLE)
+    if(CPPCOMMON_DOXYGEN_EXECUTABLE)
+        message(STATUS "Doxygen found: ${CPPCOMMON_DOXYGEN_EXECUTABLE}")
         add_custom_target(
             doxygen
-            COMMAND ${DOXYGEN} Doxyfile
+            COMMAND "${CPPCOMMON_DOXYGEN_EXECUTABLE}" Doxyfile
             WORKING_DIRECTORY "${CPPCOMMON_DOCUMENTS_DIR}"
             VERBATIM
         )
