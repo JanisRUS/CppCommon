@@ -1,5 +1,5 @@
 #
-# Common project options
+# Common project settings
 #
 
 cmake_minimum_required(VERSION 3.20)
@@ -8,14 +8,22 @@ project(cppcommon)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
+set(CMAKE_CXX_STANDARD   23)
+set(CMAKE_CXX_EXTENSIONS ON)
+
+#
+# Common project options
+#
+
 option(CPPCOMMON_ENABLE_TESTING            "Enable testing support"                    OFF)
 option(CPPCOMMON_BUILD_EXAMPLES            "Build examples"                            OFF)
 option(CPPCOMMON_BUILD_PERFORMANCE         "Build performance benchmarks"              OFF)
 option(CPPCOMMON_BUILD_DOCUMENTATION       "Build documentation"                       OFF)
 option(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS "Enable extended stack trace symbolization" OFF)
 
-set(CMAKE_CXX_STANDARD   23)
-set(CMAKE_CXX_EXTENSIONS ON)
+#
+# Common project constants 
+#
 
 set(CPPCOMMON_INCLUDE_DIR   "${CMAKE_CURRENT_LIST_DIR}/include")
 set(CPPCOMMON_SOURCE_DIR    "${CMAKE_CURRENT_LIST_DIR}/source")
