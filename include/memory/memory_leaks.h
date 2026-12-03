@@ -18,7 +18,7 @@
 #endif
 
 //! @cond INTERNALS
-#if defined(_MSC_VER)
+#if defined(_MSC_VER) && __has_include(<vld.h>)
 #define VLD_FORCE_ENABLE
 #include <vld.h>
 #endif
