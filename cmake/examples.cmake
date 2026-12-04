@@ -32,12 +32,6 @@ function(cppcommon_examples_create_targets)
     if(EXISTS "${CPPCOMMON_EXAMPLES_DIR}/${CPPCOMMON_EXAMPLES_DLL_NAME}.cpp")
         cppcommon_plugins_check()
         get_property(plugin_targets GLOBAL PROPERTY CPPCOMMON_PLUGINS_TARGETS)
-
-        set_target_properties(${plugin_targets}
-            PROPERTIES
-                LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
-                RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
-        )
     endif()
 
     cmake_path(GET CPPCOMMON_EXAMPLES_DIR FILENAME folder)

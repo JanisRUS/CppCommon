@@ -1,5 +1,6 @@
 set(CPPCOMMON_PLUGINS_DIR        "${CMAKE_CURRENT_LIST_DIR}/../plugins")
 set(CPPCOMMON_PLUGINS_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/plugins")
+set(CPPCOMMON_PLUGINS_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}")
 
 # @brief    Check whether plugin targets exist
 # @details  Checks whether CPPCOMMON_PLUGINS_TARGETS is populated.
