@@ -24,34 +24,34 @@ function(cppcommon_performance_create_targets)
         return()
     endif()
 
-    file(GLOB performance_header_files "${CPPCOMMON_PERFORMANCE_DIR}/*.h")
-    file(GLOB performance_inline_files "${CPPCOMMON_PERFORMANCE_DIR}/*.inl")
-    file(GLOB performance_source_files "${CPPCOMMON_PERFORMANCE_DIR}/*.cpp")
+    file(GLOB header_files "${CPPCOMMON_PERFORMANCE_DIR}/*.h")
+    file(GLOB inline_files "${CPPCOMMON_PERFORMANCE_DIR}/*.inl")
+    file(GLOB source_files "${CPPCOMMON_PERFORMANCE_DIR}/*.cpp")
 
-    cmake_path(GET CPPCOMMON_PERFORMANCE_DIR FILENAME performance_folder)
+    cmake_path(GET CPPCOMMON_PERFORMANCE_DIR FILENAME folder)
 
-    foreach(performance_source_file IN LISTS performance_source_files)
-        cmake_path(GET performance_source_file STEM performance_name)
-        set(performance_target "${CPPCOMMON_PERFORMANCE_TARGET_PREFIX}${performance_name}")
+    foreach(source_file IN LISTS source_files)
+        cmake_path(GET source_file STEM source_name)
+        set(target_name "${CPPCOMMON_PERFORMANCE_TARGET_PREFIX}${source_name}")
 
-        add_executable(${performance_target}
-            ${performance_header_files}
-            ${performance_inline_files}
-            "${performance_source_file}"
+        add_executable(${target_name}
+            ${header_files}
+            ${inline_files}
+            "${source_file}"
         )
 
-        set_property(GLOBAL APPEND PROPERTY CPPCOMMON_PERFORMANCE_TARGETS ${performance_target})
+        set_property(GLOBAL APPEND PROPERTY CPPCOMMON_PERFORMANCE_TARGETS ${target_name})
 
-        target_link_libraries(${performance_target}
+        target_link_libraries(${target_name}
             PRIVATE
                 cppcommon-global-settings
                 cppcommon
                 cppbenchmark
         )
 
-        set_target_properties(${performance_target}
+        set_target_properties(${target_name}
             PROPERTIES
-                FOLDER "${performance_folder}"
+                FOLDER "${folder}"
         )
     endforeach()
 endfunction()
@@ -59,22 +59,22 @@ endfunction()
 # @brief    Configure performance module installation
 # @details  Register the created benchmark targets in the Performance component
 function(cppcommon_performance_install)
-    get_property(performance_targets GLOBAL PROPERTY CPPCOMMON_PERFORMANCE_TARGETS)
+    get_property(targets GLOBAL PROPERTY CPPCOMMON_PERFORMANCE_TARGETS)
 
-    if(NOT performance_targets)
+    if(NOT targets)
         return()
     endif()
 
     install(
-        TARGETS ${performance_targets}
+        TARGETS ${targets}
         RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
         COMPONENT "${CPPCOMMON_PERFORMANCE_INSTALL_COMPONENT}"
     )
 
     if(MSVC)
-        foreach(performance_target IN LISTS performance_targets)
+        foreach(target_name IN LISTS targets)
             install(
-                FILES       "$<TARGET_PDB_FILE:${performance_target}>"
+                FILES       "$<TARGET_PDB_FILE:${target_name}>"
                 DESTINATION "${CMAKE_INSTALL_BINDIR}"
                 COMPONENT   "${CPPCOMMON_PERFORMANCE_INSTALL_COMPONENT}"
                 OPTIONAL

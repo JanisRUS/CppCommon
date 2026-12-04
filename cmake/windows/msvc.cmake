@@ -1,5 +1,5 @@
 # @brief    Configure MSVC compiler settings
-# @details  Populate platform settings targets with MSVC compile definitions and compiler and linker options
+# @details  Populate platform settings targets with MSVC compile definitions and compiler options
 function(cppcommon_platform_configure_compiler_settings)
     target_compile_options(cppcommon-platform-global-settings
         INTERFACE

@@ -11,7 +11,7 @@ else()
 endif()
 
 # @brief    Initialize macOS platform support
-# @details  Create platform settings targets and discover system dependencies
+# @details  Create platform settings targets and discover required platform dependencies
 function(cppcommon_platform_init)
     add_library(cppcommon-platform-global-settings INTERFACE)
     add_library(cppcommon-platform-local-settings  INTERFACE)
@@ -41,7 +41,7 @@ function(cppcommon_platform_create_targets)
 endfunction()
 
 # @brief    Configure macOS platform installation
-# @details  Export platform settings when required by the installed static library
+# @details  Register platform settings and dependency installation rules
 function(cppcommon_platform_install)
     cppcommon_platform_install_dependencies()
 endfunction()

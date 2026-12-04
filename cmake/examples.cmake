@@ -25,9 +25,9 @@ function(cppcommon_examples_create_targets)
         return()
     endif()
 
-    file(GLOB example_header_files "${CPPCOMMON_EXAMPLES_DIR}/*.h")
-    file(GLOB example_inline_files "${CPPCOMMON_EXAMPLES_DIR}/*.inl")
-    file(GLOB example_source_files "${CPPCOMMON_EXAMPLES_DIR}/*.cpp")
+    file(GLOB header_files "${CPPCOMMON_EXAMPLES_DIR}/*.h")
+    file(GLOB inline_files "${CPPCOMMON_EXAMPLES_DIR}/*.inl")
+    file(GLOB source_files "${CPPCOMMON_EXAMPLES_DIR}/*.cpp")
 
     if(EXISTS "${CPPCOMMON_EXAMPLES_DIR}/${CPPCOMMON_EXAMPLES_DLL_NAME}.cpp")
         cppcommon_plugins_check()
@@ -40,38 +40,38 @@ function(cppcommon_examples_create_targets)
         )
     endif()
 
-    cmake_path(GET CPPCOMMON_EXAMPLES_DIR FILENAME examples_folder)
+    cmake_path(GET CPPCOMMON_EXAMPLES_DIR FILENAME folder)
 
-    foreach(example_source_file IN LISTS example_source_files)
-        cmake_path(GET example_source_file STEM example_name)
-        set(example_target "${CPPCOMMON_EXAMPLES_TARGET_PREFIX}${example_name}")
+    foreach(source_file IN LISTS source_files)
+        cmake_path(GET source_file STEM source_name)
+        set(target_name "${CPPCOMMON_EXAMPLES_TARGET_PREFIX}${source_name}")
 
-        add_executable(${example_target}
-            ${example_header_files}
-            ${example_inline_files}
-            "${example_source_file}"
+        add_executable(${target_name}
+            ${header_files}
+            ${inline_files}
+            "${source_file}"
         )
 
-        set_property(GLOBAL APPEND PROPERTY CPPCOMMON_EXAMPLES_TARGETS ${example_target})
+        set_property(GLOBAL APPEND PROPERTY CPPCOMMON_EXAMPLES_TARGETS ${target_name})
 
-        target_link_libraries(${example_target}
+        target_link_libraries(${target_name}
             PRIVATE
                 cppcommon-global-settings
                 cppcommon
         )
 
-        set_target_properties(${example_target}
+        set_target_properties(${target_name}
             PROPERTIES
-                FOLDER "${examples_folder}"
+                FOLDER "${folder}"
         )
 
-        if(example_name STREQUAL "${CPPCOMMON_EXAMPLES_DLL_NAME}")
-            target_link_libraries(${example_target}
+        if(source_name STREQUAL "${CPPCOMMON_EXAMPLES_DLL_NAME}")
+            target_link_libraries(${target_name}
                 PRIVATE
                     cppcommon-plugins-local-settings
             )
 
-            add_dependencies(${example_target} ${plugin_targets})
+            add_dependencies(${target_name} ${plugin_targets})
         endif()
     endforeach()
 endfunction()
@@ -79,22 +79,22 @@ endfunction()
 # @brief    Configure examples module installation
 # @details  Register the created example targets in the Examples component
 function(cppcommon_examples_install)
-    get_property(example_targets GLOBAL PROPERTY CPPCOMMON_EXAMPLES_TARGETS)
+    get_property(targets GLOBAL PROPERTY CPPCOMMON_EXAMPLES_TARGETS)
 
-    if(NOT example_targets)
+    if(NOT targets)
         return()
     endif()
 
     install(
-        TARGETS ${example_targets}
+        TARGETS ${targets}
         RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
         COMPONENT "${CPPCOMMON_EXAMPLES_INSTALL_COMPONENT}"
     )
 
     if(MSVC)
-        foreach(example_target IN LISTS example_targets)
+        foreach(target_name IN LISTS targets)
             install(
-                FILES       "$<TARGET_PDB_FILE:${example_target}>"
+                FILES       "$<TARGET_PDB_FILE:${target_name}>"
                 DESTINATION "${CMAKE_INSTALL_BINDIR}"
                 COMPONENT   "${CPPCOMMON_EXAMPLES_INSTALL_COMPONENT}"
                 OPTIONAL

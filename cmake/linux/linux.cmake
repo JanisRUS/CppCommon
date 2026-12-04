@@ -13,7 +13,7 @@ else()
 endif()
 
 # @brief    Initialize Linux platform support
-# @details  Discover Linux system libraries and create platform settings targets
+# @details  Create platform settings targets and discover required platform dependencies
 function(cppcommon_platform_init)
     add_library(cppcommon-platform-global-settings INTERFACE)
     add_library(cppcommon-platform-local-settings  INTERFACE)
@@ -73,7 +73,8 @@ function(cppcommon_platform_create_targets)
 endfunction()
 
 # @brief    Configure Linux platform installation
-# @details  Export platform settings and dependency discovery for a static library
+# @details  Register platform settings and dependency installation rules.
+#           Disable installed package consumption when BFD support is enabled
 function(cppcommon_platform_install)
     cppcommon_platform_install_dependencies()
 

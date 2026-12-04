@@ -33,16 +33,16 @@ function(cppcommon_tests_create_targets)
     cppcommon_plugins_check()
     get_property(plugin_targets GLOBAL PROPERTY CPPCOMMON_PLUGINS_TARGETS)
 
-    file(GLOB tests_header_files "${CPPCOMMON_TESTS_DIR}/*.h")
-    file(GLOB tests_inline_files "${CPPCOMMON_TESTS_DIR}/*.inl")
-    file(GLOB tests_source_files "${CPPCOMMON_TESTS_DIR}/*.cpp")
+    file(GLOB header_files "${CPPCOMMON_TESTS_DIR}/*.h")
+    file(GLOB inline_files "${CPPCOMMON_TESTS_DIR}/*.inl")
+    file(GLOB source_files "${CPPCOMMON_TESTS_DIR}/*.cpp")
 
-    cmake_path(GET CPPCOMMON_TESTS_DIR FILENAME tests_folder)
+    cmake_path(GET CPPCOMMON_TESTS_DIR FILENAME folder)
 
     add_executable(cppcommon-tests
-        ${tests_header_files}
-        ${tests_inline_files}
-        ${tests_source_files}
+        ${header_files}
+        ${inline_files}
+        ${source_files}
     )
 
     set_property(GLOBAL APPEND PROPERTY CPPCOMMON_TESTS_TARGETS cppcommon-tests)
@@ -51,7 +51,7 @@ function(cppcommon_tests_create_targets)
 
     set_target_properties(cppcommon-tests
         PROPERTIES
-            FOLDER "${tests_folder}"
+            FOLDER "${folder}"
     )
 
     target_link_libraries(cppcommon-tests
@@ -72,22 +72,22 @@ endfunction()
 # @brief    Configure tests module installation
 # @details  Register the created test targets in the Tests component
 function(cppcommon_tests_install)
-    get_property(tests_targets GLOBAL PROPERTY CPPCOMMON_TESTS_TARGETS)
+    get_property(targets GLOBAL PROPERTY CPPCOMMON_TESTS_TARGETS)
 
-    if(NOT tests_targets)
+    if(NOT targets)
         return()
     endif()
 
     install(
-        TARGETS ${tests_targets}
+        TARGETS ${targets}
         RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
         COMPONENT "${CPPCOMMON_TESTS_INSTALL_COMPONENT}"
     )
 
     if(MSVC)
-        foreach(tests_target IN LISTS tests_targets)
+        foreach(target_name IN LISTS targets)
             install(
-                FILES       "$<TARGET_PDB_FILE:${tests_target}>"
+                FILES       "$<TARGET_PDB_FILE:${target_name}>"
                 DESTINATION "${CMAKE_INSTALL_BINDIR}"
                 COMPONENT   "${CPPCOMMON_TESTS_INSTALL_COMPONENT}"
                 OPTIONAL
