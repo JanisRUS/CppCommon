@@ -20,7 +20,9 @@ function(cppcommon_platform_init)
     add_library(cppcommon-platform-export-settings INTERFACE)
 
     foreach(dependency IN LISTS CPPCOMMON_PLATFORM_DEPENDENCIES)
-        find_package(${dependency} REQUIRED)
+        if(NOT TARGET ${dependency}::${dependency})
+            find_package(${dependency} REQUIRED)
+        endif()
     endforeach()
 
     if(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS)

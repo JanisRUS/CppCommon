@@ -56,9 +56,14 @@ include(cmake/performance.cmake)
 
 add_library(cppcommon-global-settings INTERFACE)
 
-set(THREADS_PREFER_PTHREAD_FLAG ON)
-find_package(Threads REQUIRED)
-find_package(fmt CONFIG REQUIRED)
+if(NOT TARGET Threads::Threads)
+    set(THREADS_PREFER_PTHREAD_FLAG ON)
+    find_package(Threads REQUIRED)
+endif()
+
+if(NOT TARGET fmt::fmt)
+    find_package(fmt CONFIG REQUIRED)
+endif()
 
 cppcommon_platform_init()
 cppcommon_tests_init()
