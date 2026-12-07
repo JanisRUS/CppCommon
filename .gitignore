@@ -1,6 +1,9 @@
 # Build
 build
 
+# Documentation
+documents/html
+
 # Output
 output
 

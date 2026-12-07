@@ -62,7 +62,6 @@ function(cppcommon_tests_create_targets)
             Catch2::Catch2WithMain
     )
 
-    enable_testing()
     add_test(
         NAME    cppcommon-tests
         COMMAND cppcommon-tests --durations yes --order lex

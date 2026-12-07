@@ -124,6 +124,10 @@ cppcommon_tests_create_targets()
 cppcommon_examples_create_targets()
 cppcommon_performance_create_targets()
 
+if(CPPCOMMON_ENABLE_TESTING)
+    enable_testing()
+endif()
+
 #
 # Install rule configuration
 #
