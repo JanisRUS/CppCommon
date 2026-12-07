@@ -11,6 +11,12 @@ include(CMakePackageConfigHelpers)
 set(CMAKE_CXX_STANDARD   23)
 set(CMAKE_CXX_EXTENSIONS ON)
 
+if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+    set(CPPCOMMON_MASTER_PROJECT ON)
+else()
+    set(CPPCOMMON_MASTER_PROJECT OFF)
+endif()
+
 #
 # Common project options
 #
@@ -20,6 +26,7 @@ option(CPPCOMMON_BUILD_EXAMPLES            "Build examples"                     
 option(CPPCOMMON_BUILD_PERFORMANCE         "Build performance benchmarks"              OFF)
 option(CPPCOMMON_BUILD_DOCUMENTATION       "Build documentation"                       OFF)
 option(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS "Enable extended stack trace symbolization" OFF)
+option(CPPCOMMON_ENABLE_INSTALL            "Enable installation"                       ${CPPCOMMON_MASTER_PROJECT})
 
 #
 # Common project constants
@@ -117,7 +124,8 @@ target_include_directories(cppcommon
 target_link_libraries(cppcommon
     PUBLIC
         Threads::Threads
-        fmt::fmt
+        "$<BUILD_INTERFACE:fmt::fmt>"
+        "$<INSTALL_INTERFACE:fmt::fmt>"
     PRIVATE
         "$<BUILD_INTERFACE:cppcommon-global-settings>"
         "$<BUILD_INTERFACE:cppcommon-platform-local-settings>"
@@ -137,56 +145,57 @@ endif()
 # Install rule configuration
 #
 
-# Keep the core installation self-contained and relocatable.
-install(
-    TARGETS cppcommon
-    EXPORT  ${CPPCOMMON_PACKAGE_EXPORT_SET}
-    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
-    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
-    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
-)
+if(CPPCOMMON_ENABLE_INSTALL)
+    install(
+        TARGETS cppcommon
+        EXPORT  ${CPPCOMMON_PACKAGE_EXPORT_SET}
+        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
+        LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
+        ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
+    )
 
-install(
-    DIRECTORY   "${CPPCOMMON_INCLUDE_DIR}/"
-    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
-    COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
-    FILES_MATCHING
-        PATTERN "*.h"
-        PATTERN "*.inl"
-)
+    install(
+        DIRECTORY   "${CPPCOMMON_INCLUDE_DIR}/"
+        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+        COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
+        FILES_MATCHING
+            PATTERN "*.h"
+            PATTERN "*.inl"
+    )
 
-get_target_property(CPPCOMMON_LIBRARY_TYPE cppcommon TYPE)
-set(CPPCOMMON_EXPORT_PRIVATE_SETTINGS OFF)
-if(CPPCOMMON_LIBRARY_TYPE STREQUAL "STATIC_LIBRARY")
-    set(CPPCOMMON_EXPORT_PRIVATE_SETTINGS ON)
+    get_target_property(CPPCOMMON_LIBRARY_TYPE cppcommon TYPE)
+    set(CPPCOMMON_EXPORT_PRIVATE_SETTINGS OFF)
+    if(CPPCOMMON_LIBRARY_TYPE STREQUAL "STATIC_LIBRARY")
+        set(CPPCOMMON_EXPORT_PRIVATE_SETTINGS ON)
+    endif()
+
+    set(CPPCOMMON_PACKAGE_EXPORT_SUPPORTED ON)
+    cppcommon_platform_install()
+
+    configure_package_config_file(
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CppCommonConfig.cmake.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/${CPPCOMMON_PACKAGE_CONFIG_FILE}"
+        INSTALL_DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
+    )
+
+    install(
+        EXPORT      ${CPPCOMMON_PACKAGE_EXPORT_SET}
+        FILE        "${CPPCOMMON_PACKAGE_TARGETS_FILE}"
+        NAMESPACE   CppCommon::
+        DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
+        COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
+    )
+
+    install(
+        FILES       "${CMAKE_CURRENT_BINARY_DIR}/${CPPCOMMON_PACKAGE_CONFIG_FILE}"
+        DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
+        COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
+    )
+
+    cppcommon_tests_install()
+    cppcommon_examples_install()
+    cppcommon_performance_install()
 endif()
-
-set(CPPCOMMON_PACKAGE_EXPORT_SUPPORTED ON)
-cppcommon_platform_install()
-
-configure_package_config_file(
-    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CppCommonConfig.cmake.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/${CPPCOMMON_PACKAGE_CONFIG_FILE}"
-    INSTALL_DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
-)
-
-install(
-    EXPORT      ${CPPCOMMON_PACKAGE_EXPORT_SET}
-    FILE        "${CPPCOMMON_PACKAGE_TARGETS_FILE}"
-    NAMESPACE   CppCommon::
-    DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
-    COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
-)
-
-install(
-    FILES       "${CMAKE_CURRENT_BINARY_DIR}/${CPPCOMMON_PACKAGE_CONFIG_FILE}"
-    DESTINATION "${CPPCOMMON_PACKAGE_DIR}"
-    COMPONENT   "${CPPCOMMON_INSTALL_COMPONENT}"
-)
-
-cppcommon_tests_install()
-cppcommon_examples_install()
-cppcommon_performance_install()
 
 #
 # Documentation
