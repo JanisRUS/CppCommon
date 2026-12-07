@@ -15,7 +15,9 @@ function(cppcommon_tests_init)
         return()
     endif()
 
-    find_package(Catch2 3 CONFIG REQUIRED)
+    if(NOT TARGET Catch2::Catch2WithMain)
+        find_package(Catch2 3 CONFIG REQUIRED)
+    endif()
 endfunction()
 
 # @brief    Configure tests module settings

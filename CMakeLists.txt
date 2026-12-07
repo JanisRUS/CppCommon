@@ -124,8 +124,7 @@ target_include_directories(cppcommon
 target_link_libraries(cppcommon
     PUBLIC
         Threads::Threads
-        "$<BUILD_INTERFACE:fmt::fmt>"
-        "$<INSTALL_INTERFACE:fmt::fmt>"
+        fmt::fmt
     PRIVATE
         "$<BUILD_INTERFACE:cppcommon-global-settings>"
         "$<BUILD_INTERFACE:cppcommon-platform-local-settings>"
