@@ -1,11 +1,17 @@
+set(CPPCOMMON_ENABLE_CODE_COVERAGE OFF)
+if(CPPCOMMON_ENABLE_CODE_COVERAGE_CTEST OR CPPCOMMON_ENABLE_CODE_COVERAGE_GCOVR)
+    set(CPPCOMMON_ENABLE_CODE_COVERAGE ON)
+endif()
+
 # @brief    Initialize the code coverage module
-# @details  Create the local settings target for code coverage instrumentation.
+# @details  Create the code coverage settings targets.
 #           Discover required coverage tools when at least one report is enabled
 function(cppcommon_coverage_init)
-    add_library(cppcommon-coverage-local-settings INTERFACE)
+    add_library(cppcommon-coverage-global-settings INTERFACE)
+    add_library(cppcommon-coverage-local-settings  INTERFACE)
+    add_library(cppcommon-coverage-export-settings INTERFACE)
 
-    if(NOT CPPCOMMON_ENABLE_CODE_COVERAGE_CTEST AND
-       NOT CPPCOMMON_ENABLE_CODE_COVERAGE_GCOVR)
+    if(NOT CPPCOMMON_ENABLE_CODE_COVERAGE)
         return()
     endif()
 
@@ -48,8 +54,7 @@ endfunction()
 # @brief    Configure code coverage module settings
 # @details  Enable instrumentation when at least one coverage report is requested
 function(cppcommon_coverage_configure_settings)
-    if(NOT CPPCOMMON_ENABLE_CODE_COVERAGE_CTEST AND
-       NOT CPPCOMMON_ENABLE_CODE_COVERAGE_GCOVR)
+    if(NOT CPPCOMMON_ENABLE_CODE_COVERAGE)
         return()
     endif()
 
