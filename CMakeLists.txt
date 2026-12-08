@@ -201,17 +201,14 @@ endif()
 #
 
 if(CPPCOMMON_BUILD_DOCUMENTATION)
-    find_program(CPPCOMMON_DOXYGEN_EXECUTABLE doxygen)
-    mark_as_advanced(CPPCOMMON_DOXYGEN_EXECUTABLE)
-    if(CPPCOMMON_DOXYGEN_EXECUTABLE)
-        message(STATUS "Doxygen found: ${CPPCOMMON_DOXYGEN_EXECUTABLE}")
-        add_custom_target(
-            doxygen
-            COMMAND "${CPPCOMMON_DOXYGEN_EXECUTABLE}" Doxyfile
-            WORKING_DIRECTORY "${CPPCOMMON_DOCUMENTS_DIR}"
-            VERBATIM
-        )
-    else()
-        message(FATAL_ERROR "CPPCOMMON_BUILD_DOCUMENTATION is enabled, but Doxygen was not found")
+    if(NOT TARGET Doxygen::doxygen)
+        find_package(Doxygen REQUIRED)
     endif()
+
+    add_custom_target(
+        cppcommon-doxygen
+        COMMAND Doxygen::doxygen Doxyfile
+        WORKING_DIRECTORY "${CPPCOMMON_DOCUMENTS_DIR}"
+        VERBATIM
+    )
 endif()
