@@ -35,7 +35,7 @@ option(CPPCOMMON_ENABLE_INSTALL            "Enable installation"                
 set(CPPCOMMON_INCLUDE_DIR   "${CMAKE_CURRENT_LIST_DIR}/include")
 set(CPPCOMMON_SOURCE_DIR    "${CMAKE_CURRENT_LIST_DIR}/source")
 set(CPPCOMMON_SCRIPTS_DIR   "${CMAKE_CURRENT_LIST_DIR}/cmake/scripts")
-set(CPPCOMMON_DOCUMENTS_DIR "${CMAKE_CURRENT_LIST_DIR}/documents")
+set(CPPCOMMON_DOCUMENTS_DIR "${CMAKE_CURRENT_LIST_DIR}/docs")
 
 set(CPPCOMMON_INSTALL_COMPONENT         "Core")
 set(CPPCOMMON_PACKAGE_DIR               "${CMAKE_INSTALL_LIBDIR}/cmake/CppCommon")
@@ -206,7 +206,7 @@ if(CPPCOMMON_BUILD_DOCUMENTATION)
     endif()
 
     add_custom_target(
-        cppcommon-doxygen
+        cppcommon-docs
         COMMAND Doxygen::doxygen Doxyfile
         WORKING_DIRECTORY "${CPPCOMMON_DOCUMENTS_DIR}"
         VERBATIM

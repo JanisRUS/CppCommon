@@ -2,7 +2,7 @@
 build
 
 # Documentation
-documents/html
+docs/html
 
 # Output
 output
