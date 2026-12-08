@@ -20,7 +20,7 @@ endfunction()
 # @brief    Create performance module targets
 # @details  Create performance benchmark executables
 function(cppcommon_performance_create_targets)
-    if(NOT CPPCOMMON_BUILD_PERFORMANCE)
+    if(NOT CPPCOMMON_ENABLE_PERFORMANCE)
         return()
     endif()
 

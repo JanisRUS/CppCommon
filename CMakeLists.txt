@@ -21,11 +21,11 @@ endif()
 # Common project options
 #
 
-option(CPPCOMMON_ENABLE_TESTING            "Enable testing support"                    OFF)
-option(CPPCOMMON_BUILD_EXAMPLES            "Build examples"                            OFF)
-option(CPPCOMMON_BUILD_PERFORMANCE         "Build performance benchmarks"              OFF)
-option(CPPCOMMON_BUILD_DOCUMENTATION       "Build documentation"                       OFF)
+option(CPPCOMMON_ENABLE_TESTING            "Enable tests"                              OFF)
+option(CPPCOMMON_ENABLE_EXAMPLES           "Enable examples"                           OFF)
+option(CPPCOMMON_ENABLE_PERFORMANCE        "Enable performance benchmarks"             OFF)
 option(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS "Enable extended stack trace symbolization" OFF)
+option(CPPCOMMON_ENABLE_DOCS               "Enable documentation generation"           OFF)
 option(CPPCOMMON_ENABLE_INSTALL            "Enable installation"                       ${CPPCOMMON_MASTER_PROJECT})
 
 #
@@ -200,7 +200,7 @@ endif()
 # Documentation
 #
 
-if(CPPCOMMON_BUILD_DOCUMENTATION)
+if(CPPCOMMON_ENABLE_DOCS)
     if(NOT TARGET Doxygen::doxygen)
         find_package(Doxygen REQUIRED)
     endif()

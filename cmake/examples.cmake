@@ -21,7 +21,7 @@ endfunction()
 # @brief    Create examples module targets
 # @details  Create example executables and connect the DLL fixtures used by system_dll
 function(cppcommon_examples_create_targets)
-    if(NOT CPPCOMMON_BUILD_EXAMPLES)
+    if(NOT CPPCOMMON_ENABLE_EXAMPLES)
         return()
     endif()
 
