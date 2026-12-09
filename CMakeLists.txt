@@ -21,12 +21,14 @@ endif()
 # Common project options
 #
 
-option(CPPCOMMON_ENABLE_TESTING            "Enable tests"                              OFF)
-option(CPPCOMMON_ENABLE_EXAMPLES           "Enable examples"                           OFF)
-option(CPPCOMMON_ENABLE_PERFORMANCE        "Enable performance benchmarks"             OFF)
-option(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS "Enable extended stack trace symbolization" OFF)
-option(CPPCOMMON_ENABLE_DOCS               "Enable documentation generation"           OFF)
-option(CPPCOMMON_ENABLE_INSTALL            "Enable installation"                       ${CPPCOMMON_MASTER_PROJECT})
+option(CPPCOMMON_ENABLE_TESTING              "Enable tests"                              OFF)
+option(CPPCOMMON_ENABLE_EXAMPLES             "Enable examples"                           OFF)
+option(CPPCOMMON_ENABLE_PERFORMANCE          "Enable performance benchmarks"             OFF)
+option(CPPCOMMON_ENABLE_STACKTRACE_SYMBOLS   "Enable extended stack trace symbolization" OFF)
+option(CPPCOMMON_ENABLE_DOCS                 "Enable documentation generation"           OFF)
+option(CPPCOMMON_ENABLE_CODE_COVERAGE        "Enable code coverage instrumentation"      OFF)
+option(CPPCOMMON_ENABLE_CODE_COVERAGE_REPORT "Enable code coverage report"               OFF)
+option(CPPCOMMON_ENABLE_INSTALL              "Enable installation"                       ${CPPCOMMON_MASTER_PROJECT})
 
 #
 # Common project constants
@@ -56,6 +58,7 @@ include(cmake/plugins.cmake)
 include(cmake/tests.cmake)
 include(cmake/examples.cmake)
 include(cmake/performance.cmake)
+include(cmake/coverage.cmake)
 
 #
 # Modules initialization
@@ -76,6 +79,7 @@ cppcommon_platform_init()
 cppcommon_tests_init()
 cppcommon_examples_init()
 cppcommon_performance_init()
+cppcommon_coverage_init()
 
 target_link_libraries(cppcommon-global-settings
     INTERFACE
@@ -83,6 +87,7 @@ target_link_libraries(cppcommon-global-settings
         cppcommon-tests-global-settings
         cppcommon-examples-global-settings
         cppcommon-performance-global-settings
+        cppcommon-coverage-global-settings
 )
 
 #
@@ -93,6 +98,7 @@ cppcommon_platform_configure_settings()
 cppcommon_tests_configure_settings()
 cppcommon_examples_configure_settings()
 cppcommon_performance_configure_settings()
+cppcommon_coverage_configure_settings()
 
 #
 # Targets creation
@@ -128,6 +134,7 @@ target_link_libraries(cppcommon
     PRIVATE
         "$<BUILD_INTERFACE:cppcommon-global-settings>"
         "$<BUILD_INTERFACE:cppcommon-platform-local-settings>"
+        "$<BUILD_INTERFACE:cppcommon-coverage-local-settings>"
         cppcommon-platform-export-settings
 )
 
@@ -135,6 +142,7 @@ cppcommon_platform_create_targets()
 cppcommon_tests_create_targets()
 cppcommon_examples_create_targets()
 cppcommon_performance_create_targets()
+cppcommon_coverage_create_targets()
 
 if(CPPCOMMON_ENABLE_TESTING)
     enable_testing()
@@ -194,6 +202,7 @@ if(CPPCOMMON_ENABLE_INSTALL)
     cppcommon_tests_install()
     cppcommon_examples_install()
     cppcommon_performance_install()
+    cppcommon_coverage_install()
 endif()
 
 #
@@ -205,8 +214,7 @@ if(CPPCOMMON_ENABLE_DOCS)
         find_package(Doxygen REQUIRED)
     endif()
 
-    add_custom_target(
-        cppcommon-docs
+    add_custom_target(cppcommon-docs
         COMMAND Doxygen::doxygen Doxyfile
         WORKING_DIRECTORY "${CPPCOMMON_DOCS_DIR}"
         VERBATIM
