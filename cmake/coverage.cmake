@@ -1,7 +1,6 @@
 set(CPPCOMMON_CODE_COVERAGE_ENABLED OFF)
 if(CPPCOMMON_ENABLE_CODE_COVERAGE OR
-   CPPCOMMON_ENABLE_CODE_COVERAGE_CTEST OR
-   CPPCOMMON_ENABLE_CODE_COVERAGE_GCOVR)
+   CPPCOMMON_ENABLE_CODE_COVERAGE_REPORT)
     set(CPPCOMMON_CODE_COVERAGE_ENABLED ON)
 endif()
 
@@ -17,7 +16,7 @@ function(cppcommon_coverage_init)
         return()
     endif()
 
-    if(CPPCOMMON_ENABLE_CODE_COVERAGE_GCOVR)
+    if(CPPCOMMON_ENABLE_CODE_COVERAGE_REPORT)
         find_program(CPPCOMMON_COVERAGE_GCOVR_EXECUTABLE NAMES gcovr REQUIRED)
         mark_as_advanced(CPPCOMMON_COVERAGE_GCOVR_EXECUTABLE)
     endif()
@@ -47,11 +46,6 @@ function(cppcommon_coverage_configure_settings)
 
     if(NOT CPPCOMMON_COVERAGE_SUPPORTED)
         message(FATAL_ERROR "Code coverage is not supported by the current toolchain")
-    endif()
-
-    if(CPPCOMMON_ENABLE_CODE_COVERAGE_CTEST)
-        set(COVERAGE_EXTRA_FLAGS "-l -p")
-        include(CTest)
     endif()
 
     target_compile_options(cppcommon-coverage-local-settings
@@ -90,26 +84,8 @@ function(cppcommon_coverage_create_targets)
             FOLDER "coverage"
     )
 
-    if(CPPCOMMON_ENABLE_CODE_COVERAGE_CTEST)
-        add_custom_target(cppcommon-coverage-ctest
-            COMMAND "${CMAKE_CTEST_COMMAND}" -T Coverage
-            WORKING_DIRECTORY "${PROJECT_BINARY_DIR}"
-            COMMENT "Generating CppCommon code coverage report"
-            VERBATIM
-        )
-
-        if(CPPCOMMON_ENABLE_TESTING)
-            add_dependencies(cppcommon-coverage-ctest cppcommon-tests)
-        endif()
-
-        set_target_properties(cppcommon-coverage-ctest
-            PROPERTIES
-                FOLDER "coverage"
-        )
-    endif()
-
-    if(CPPCOMMON_ENABLE_CODE_COVERAGE_GCOVR)
-        add_custom_target(cppcommon-coverage-gcovr
+    if(CPPCOMMON_ENABLE_CODE_COVERAGE_REPORT)
+        add_custom_target(cppcommon-coverage-report
             COMMAND "${CPPCOMMON_COVERAGE_GCOVR_EXECUTABLE}"
                 --root "${PROJECT_SOURCE_DIR}"
                 --filter "^include/"
@@ -124,10 +100,10 @@ function(cppcommon_coverage_create_targets)
         )
 
         if(CPPCOMMON_ENABLE_TESTING)
-            add_dependencies(cppcommon-coverage-gcovr cppcommon-tests)
+            add_dependencies(cppcommon-coverage-report cppcommon-tests)
         endif()
 
-        set_target_properties(cppcommon-coverage-gcovr
+        set_target_properties(cppcommon-coverage-report
             PROPERTIES
                 FOLDER "coverage"
         )
