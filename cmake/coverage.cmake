@@ -75,8 +75,7 @@ function(cppcommon_coverage_create_targets)
         @ONLY
     )
 
-    add_custom_target(
-        cppcommon-coverage-clean
+    add_custom_target(cppcommon-coverage-clean
         COMMAND "${CMAKE_COMMAND}" -P "${CPPCOMMON_COVERAGE_CLEAN_SCRIPT}"
         COMMENT "Removing CppCommon coverage data"
         VERBATIM
@@ -88,8 +87,7 @@ function(cppcommon_coverage_create_targets)
     )
 
     if(CPPCOMMON_ENABLE_CODE_COVERAGE_REPORT)
-        add_custom_target(
-            cppcommon-coverage-report
+        add_custom_target(cppcommon-coverage-report
             COMMAND "${CPPCOMMON_COVERAGE_GCOVR_EXECUTABLE}"
                 --root "${PROJECT_SOURCE_DIR}"
                 --filter "^include/"
