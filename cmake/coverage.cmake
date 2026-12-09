@@ -1,12 +1,13 @@
+set(CPPCOMMON_COVERAGE_CLEAN_SCRIPT "coverage-clean.cmake")
+
 set(CPPCOMMON_CODE_COVERAGE_ENABLED OFF)
-if(CPPCOMMON_ENABLE_CODE_COVERAGE OR
-   CPPCOMMON_ENABLE_CODE_COVERAGE_REPORT)
+if(CPPCOMMON_ENABLE_CODE_COVERAGE OR CPPCOMMON_ENABLE_CODE_COVERAGE_REPORT)
     set(CPPCOMMON_CODE_COVERAGE_ENABLED ON)
 endif()
 
 # @brief    Initialize the code coverage module
 # @details  Create the code coverage settings targets.
-#           Discover required coverage tools when code coverage is enabled
+#           Discover gcovr when coverage report generation is enabled
 function(cppcommon_coverage_init)
     add_library(cppcommon-coverage-global-settings INTERFACE)
     add_library(cppcommon-coverage-local-settings  INTERFACE)
@@ -29,13 +30,19 @@ function(cppcommon_coverage_configure_settings)
         return()
     endif()
 
+    set(coverage_flag "--coverage")
+    set(compile_options
+        "${coverage_flag}"
+        -O0
+    )
+
     include(CheckCXXSourceCompiles)
     include(CMakePushCheckState)
 
     cmake_push_check_state(RESET)
 
-    set(CMAKE_REQUIRED_FLAGS        "--coverage -O0")
-    set(CMAKE_REQUIRED_LINK_OPTIONS "--coverage")
+    string(JOIN " " CMAKE_REQUIRED_FLAGS ${compile_options})
+    set(CMAKE_REQUIRED_LINK_OPTIONS "${coverage_flag}")
 
     check_cxx_source_compiles(
         "int main() { return 0; }"
@@ -50,42 +57,46 @@ function(cppcommon_coverage_configure_settings)
 
     target_compile_options(cppcommon-coverage-local-settings
         INTERFACE
-            --coverage
-            -O0
+            ${compile_options}
     )
 
     target_link_options(cppcommon-coverage-local-settings
         INTERFACE
-            --coverage
+            "${coverage_flag}"
     )
 endfunction()
 
 # @brief    Create code coverage module targets
-# @details  Register the coverage cleanup and enabled report targets
+# @details  Create the coverage cleanup target and, when enabled, the report target
 function(cppcommon_coverage_create_targets)
     if(NOT CPPCOMMON_CODE_COVERAGE_ENABLED)
         return()
     endif()
 
+    set(clean_script "${PROJECT_BINARY_DIR}/${CPPCOMMON_COVERAGE_CLEAN_SCRIPT}")
+    set(folder       "coverage")
+
     configure_file(
-        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/coverage-clean.cmake.in"
-        "${PROJECT_BINARY_DIR}/coverage-clean.cmake"
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/${CPPCOMMON_COVERAGE_CLEAN_SCRIPT}.in"
+        "${clean_script}"
         @ONLY
     )
 
-    add_custom_target(cppcommon-coverage-clean
-        COMMAND "${CMAKE_COMMAND}" -P "${PROJECT_BINARY_DIR}/coverage-clean.cmake"
+    add_custom_target(
+        cppcommon-coverage-clean
+        COMMAND "${CMAKE_COMMAND}" -P "${clean_script}"
         COMMENT "Removing CppCommon coverage data"
         VERBATIM
     )
 
     set_target_properties(cppcommon-coverage-clean
         PROPERTIES
-            FOLDER "coverage"
+            FOLDER "${folder}"
     )
 
     if(CPPCOMMON_ENABLE_CODE_COVERAGE_REPORT)
-        add_custom_target(cppcommon-coverage-report
+        add_custom_target(
+            cppcommon-coverage-report
             COMMAND "${CPPCOMMON_COVERAGE_GCOVR_EXECUTABLE}"
                 --root "${PROJECT_SOURCE_DIR}"
                 --filter "^include/"
@@ -105,7 +116,7 @@ function(cppcommon_coverage_create_targets)
 
         set_target_properties(cppcommon-coverage-report
             PROPERTIES
-                FOLDER "coverage"
+                FOLDER "${folder}"
         )
     endif()
 endfunction()
