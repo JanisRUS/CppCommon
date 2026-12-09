@@ -8,17 +8,11 @@ else()
     message(FATAL_ERROR "Unsupported platform: ${CMAKE_SYSTEM_NAME}")
 endif()
 
-# @brief    Install platform dependency discovery files and settings
-# @details  Export private settings for a static library and always install the
-#               dependency discovery file, even when no packages are required
+# @brief    Install platform dependency discovery files
+# @details  Install the dependency discovery file and required Find modules.
+#           Restore private platform dependencies only for a static library
 function(cppcommon_platform_install_dependencies)
-    if(CPPCOMMON_EXPORT_PRIVATE_SETTINGS)
-        install(
-            TARGETS   cppcommon-platform-export-settings
-            EXPORT    ${CPPCOMMON_PACKAGE_EXPORT_SET}
-            COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
-        )
-    else()
+    if(NOT CPPCOMMON_EXPORT_PRIVATE_SETTINGS)
         set(CPPCOMMON_PLATFORM_DEPENDENCIES "")
     endif()
 

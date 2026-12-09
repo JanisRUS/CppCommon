@@ -65,6 +65,7 @@ include(cmake/coverage.cmake)
 #
 
 add_library(cppcommon-global-settings INTERFACE)
+add_library(cppcommon-export-settings INTERFACE)
 
 if(NOT TARGET Threads::Threads)
     set(THREADS_PREFER_PTHREAD_FLAG ON)
@@ -88,6 +89,15 @@ target_link_libraries(cppcommon-global-settings
         cppcommon-examples-global-settings
         cppcommon-performance-global-settings
         cppcommon-coverage-global-settings
+)
+
+target_link_libraries(cppcommon-export-settings
+    INTERFACE
+        cppcommon-platform-export-settings
+        cppcommon-tests-export-settings
+        cppcommon-examples-export-settings
+        cppcommon-performance-export-settings
+        cppcommon-coverage-export-settings
 )
 
 #
@@ -135,7 +145,7 @@ target_link_libraries(cppcommon
         "$<BUILD_INTERFACE:cppcommon-global-settings>"
         "$<BUILD_INTERFACE:cppcommon-platform-local-settings>"
         "$<BUILD_INTERFACE:cppcommon-coverage-local-settings>"
-        cppcommon-platform-export-settings
+        cppcommon-export-settings
 )
 
 cppcommon_platform_create_targets()
@@ -174,6 +184,18 @@ if(CPPCOMMON_ENABLE_INSTALL)
     set(CPPCOMMON_EXPORT_PRIVATE_SETTINGS OFF)
     if(CPPCOMMON_LIBRARY_TYPE STREQUAL "STATIC_LIBRARY")
         set(CPPCOMMON_EXPORT_PRIVATE_SETTINGS ON)
+
+        install(
+            TARGETS
+                cppcommon-export-settings
+                cppcommon-platform-export-settings
+                cppcommon-tests-export-settings
+                cppcommon-examples-export-settings
+                cppcommon-performance-export-settings
+                cppcommon-coverage-export-settings
+            EXPORT    ${CPPCOMMON_PACKAGE_EXPORT_SET}
+            COMPONENT "${CPPCOMMON_INSTALL_COMPONENT}"
+        )
     endif()
 
     set(CPPCOMMON_PACKAGE_EXPORT_SUPPORTED ON)

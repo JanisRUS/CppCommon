@@ -60,6 +60,8 @@ function(cppcommon_tests_create_targets)
         PRIVATE
             cppcommon-global-settings
             cppcommon-plugins-local-settings
+            cppcommon-coverage-local-settings
+            cppcommon-coverage-export-settings
             cppcommon
             Catch2::Catch2WithMain
     )

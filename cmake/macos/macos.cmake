@@ -43,7 +43,7 @@ function(cppcommon_platform_create_targets)
 endfunction()
 
 # @brief    Configure macOS platform installation
-# @details  Register platform settings and dependency installation rules
+# @details  Register platform dependency installation rules
 function(cppcommon_platform_install)
     cppcommon_platform_install_dependencies()
 endfunction()

@@ -56,7 +56,7 @@ function(cppcommon_coverage_configure_settings)
             -O0
     )
 
-    target_link_options(cppcommon-coverage-local-settings
+    target_link_options(cppcommon-coverage-export-settings
         INTERFACE
             --coverage
     )
