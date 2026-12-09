@@ -1,4 +1,5 @@
-set(CPPCOMMON_COVERAGE_CLEAN_SCRIPT "coverage-clean.cmake")
+set(CPPCOMMON_COVERAGE_DIR          "coverage")
+set(CPPCOMMON_COVERAGE_CLEAN_SCRIPT "${PROJECT_BINARY_DIR}/coverage-clean.cmake")
 
 set(CPPCOMMON_CODE_COVERAGE_ENABLED OFF)
 if(CPPCOMMON_ENABLE_CODE_COVERAGE OR CPPCOMMON_ENABLE_CODE_COVERAGE_REPORT)
@@ -30,19 +31,13 @@ function(cppcommon_coverage_configure_settings)
         return()
     endif()
 
-    set(coverage_flag "--coverage")
-    set(compile_options
-        "${coverage_flag}"
-        -O0
-    )
-
     include(CheckCXXSourceCompiles)
     include(CMakePushCheckState)
 
     cmake_push_check_state(RESET)
 
-    string(JOIN " " CMAKE_REQUIRED_FLAGS ${compile_options})
-    set(CMAKE_REQUIRED_LINK_OPTIONS "${coverage_flag}")
+    set(CMAKE_REQUIRED_FLAGS        "--coverage -O0")
+    set(CMAKE_REQUIRED_LINK_OPTIONS "--coverage")
 
     check_cxx_source_compiles(
         "int main() { return 0; }"
@@ -57,12 +52,13 @@ function(cppcommon_coverage_configure_settings)
 
     target_compile_options(cppcommon-coverage-local-settings
         INTERFACE
-            ${compile_options}
+            --coverage
+            -O0
     )
 
     target_link_options(cppcommon-coverage-local-settings
         INTERFACE
-            "${coverage_flag}"
+            --coverage
     )
 endfunction()
 
@@ -73,25 +69,22 @@ function(cppcommon_coverage_create_targets)
         return()
     endif()
 
-    set(clean_script "${PROJECT_BINARY_DIR}/${CPPCOMMON_COVERAGE_CLEAN_SCRIPT}")
-    set(folder       "coverage")
-
     configure_file(
-        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/${CPPCOMMON_COVERAGE_CLEAN_SCRIPT}.in"
-        "${clean_script}"
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/coverage-clean.cmake.in"
+        "${CPPCOMMON_COVERAGE_CLEAN_SCRIPT}"
         @ONLY
     )
 
     add_custom_target(
         cppcommon-coverage-clean
-        COMMAND "${CMAKE_COMMAND}" -P "${clean_script}"
+        COMMAND "${CMAKE_COMMAND}" -P "${CPPCOMMON_COVERAGE_CLEAN_SCRIPT}"
         COMMENT "Removing CppCommon coverage data"
         VERBATIM
     )
 
     set_target_properties(cppcommon-coverage-clean
         PROPERTIES
-            FOLDER "${folder}"
+            FOLDER "${CPPCOMMON_COVERAGE_DIR}"
     )
 
     if(CPPCOMMON_ENABLE_CODE_COVERAGE_REPORT)
@@ -116,7 +109,7 @@ function(cppcommon_coverage_create_targets)
 
         set_target_properties(cppcommon-coverage-report
             PROPERTIES
-                FOLDER "${folder}"
+                FOLDER "${CPPCOMMON_COVERAGE_DIR}"
         )
     endif()
 endfunction()
