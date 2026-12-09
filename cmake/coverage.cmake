@@ -88,6 +88,8 @@ function(cppcommon_coverage_create_targets)
 
     if(CPPCOMMON_ENABLE_CODE_COVERAGE_REPORT)
         add_custom_target(cppcommon-coverage-report
+            COMMAND "${CMAKE_COMMAND}" -E make_directory
+                "${PROJECT_BINARY_DIR}/${CPPCOMMON_COVERAGE_DIR}"
             COMMAND "${CPPCOMMON_COVERAGE_GCOVR_EXECUTABLE}"
                 --root "${PROJECT_SOURCE_DIR}"
                 --filter "^include/"
@@ -95,9 +97,11 @@ function(cppcommon_coverage_create_targets)
                 --exclude-unreachable-branches
                 --exclude-noncode-lines
                 --exclude-throw-branches
+                --print-summary
+                --html-details "${PROJECT_BINARY_DIR}/${CPPCOMMON_COVERAGE_DIR}/index.html"
                 "${PROJECT_BINARY_DIR}"
             WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-            COMMENT "Generating CppCommon code coverage report"
+            COMMENT "Generating CppCommon code coverage reports"
             VERBATIM
         )
 
