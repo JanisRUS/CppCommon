@@ -60,8 +60,32 @@ function(cppcommon_coverage_configure_settings)
 endfunction()
 
 # @brief    Create code coverage module targets
-# @details  Coverage report targets are not implemented yet
+# @details  Register the enabled coverage report targets
 function(cppcommon_coverage_create_targets)
+    if(NOT CPPCOMMON_ENABLE_CODE_COVERAGE)
+        return()
+    endif()
+
+    if(CPPCOMMON_ENABLE_CODE_COVERAGE_GCOVR)
+        add_custom_target(cppcommon-coverage-gcovr
+            COMMAND "${CPPCOMMON_COVERAGE_GCOVR_EXECUTABLE}"
+                --root "${PROJECT_SOURCE_DIR}"
+                --filter "^include/"
+                --filter "^source/"
+                --exclude-unreachable-branches
+                --exclude-noncode-lines
+                --exclude-throw-branches
+                "${PROJECT_BINARY_DIR}"
+            WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+            COMMENT "Generating CppCommon code coverage report"
+            VERBATIM
+        )
+
+        set_target_properties(cppcommon-coverage-gcovr
+            PROPERTIES
+                FOLDER "coverage"
+        )
+    endif()
 endfunction()
 
 # @brief    Configure code coverage module installation
