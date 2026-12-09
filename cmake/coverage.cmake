@@ -68,10 +68,14 @@ function(cppcommon_coverage_create_targets)
         return()
     endif()
 
+    configure_file(
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/coverage-clean.cmake.in"
+        "${PROJECT_BINARY_DIR}/coverage-clean.cmake"
+        @ONLY
+    )
+
     add_custom_target(cppcommon-coverage-clean
-        COMMAND "${CMAKE_COMMAND}"
-            "-DCPPCOMMON_BINARY_DIR=${PROJECT_BINARY_DIR}"
-            -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/coverage-clean.cmake"
+        COMMAND "${CMAKE_COMMAND}" -P "${PROJECT_BINARY_DIR}/coverage-clean.cmake"
         COMMENT "Removing CppCommon coverage data"
         VERBATIM
     )
