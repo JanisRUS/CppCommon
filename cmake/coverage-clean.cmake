@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.20)
+
+if(NOT IS_DIRECTORY "${CPPCOMMON_BINARY_DIR}" OR NOT IS_ABSOLUTE "${CPPCOMMON_BINARY_DIR}")
+    message(FATAL_ERROR "A valid absolute CppCommon binary directory is required")
+endif()
+
+file(GLOB_RECURSE CPPCOMMON_COVERAGE_FILES LIST_DIRECTORIES false "${CPPCOMMON_BINARY_DIR}/*.gcda")
+
+if(CPPCOMMON_COVERAGE_FILES)
+    file(REMOVE ${CPPCOMMON_COVERAGE_FILES})
+endif()
