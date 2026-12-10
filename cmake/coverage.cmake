@@ -36,7 +36,7 @@ function(cppcommon_coverage_configure_settings)
 
     cmake_push_check_state(RESET)
 
-    set(CMAKE_REQUIRED_FLAGS        "--coverage -O0")
+    set(CMAKE_REQUIRED_FLAGS        "--coverage -O0 -fprofile-update=atomic")
     set(CMAKE_REQUIRED_LINK_OPTIONS "--coverage")
 
     check_cxx_source_compiles(
@@ -54,6 +54,7 @@ function(cppcommon_coverage_configure_settings)
         INTERFACE
             --coverage
             -O0
+            -fprofile-update=atomic
     )
 
     target_link_options(cppcommon-coverage-export-settings
